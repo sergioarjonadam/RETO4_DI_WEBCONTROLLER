@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"dd90b7b5d9b94a3aa27c4be016fe40c6","collectionName":"aeropuertos","type":"collection"}
