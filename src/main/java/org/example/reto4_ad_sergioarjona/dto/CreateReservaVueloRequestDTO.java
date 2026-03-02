@@ -7,8 +7,8 @@ import lombok.Data;
  */
 @Data
 public class CreateReservaVueloRequestDTO {
-    private String vuelo_codigo;
-    private String nombre_pasajero;
+    private String vueloCodigo;
+    private String nombrePasajero;
     private String email;
-    private Integer asientos_reservados;
+    private Integer asientosReservados;
 }

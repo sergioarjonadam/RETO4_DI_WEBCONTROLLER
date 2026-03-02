@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${modoEdicion ? 'Editar Aeropuerto' : 'Nuevo Aeropuerto'} + ' - SkyVuelos'">Aeropuerto - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-geo-alt"></i>
+                    <span th:text="${modoEdicion ? 'Editar Aeropuerto' : 'Nuevo Aeropuerto'}">Aeropuerto</span>
+                </h2>
+                <a th:href="@{/admin/aeropuertos}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <form th:action="@{/admin/aeropuertos/guardar}" method="post">
+                                <input type="hidden" name="modoEdicion" th:value="${modoEdicion}">
+
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="codigo" class="form-label">Código IATA</label>
+                                        <input type="text" class="form-control" id="codigo" name="codigo"
+                                               th:value="${aeropuerto.id}" required maxlength="3"
+                                               th:readonly="${modoEdicion}" placeholder="MAD"
+                                               style="text-transform: uppercase;">
+                                        <small class="text-muted">3 letras (ej: MAD, BCN, JFK)</small>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label for="nombre" class="form-label">Nombre del aeropuerto</label>
+                                        <input type="text" class="form-control" id="nombre" name="nombre"
+                                               th:value="${aeropuerto.nombre}" required 
+                                               placeholder="Adolfo Suárez Madrid-Barajas">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="ciudad" class="form-label">Ciudad</label>
+                                        <input type="text" class="form-control" id="ciudad" name="ciudad"
+                                               th:value="${aeropuerto.ciudad}" required placeholder="Madrid">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="pais" class="form-label">País</label>
+                                        <input type="text" class="form-control" id="pais" name="pais"
+                                               th:value="${aeropuerto.pais}" required placeholder="España">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="latitud" class="form-label">Latitud</label>
+                                        <input type="number" step="0.000001" class="form-control" id="latitud" name="latitud"
+                                               th:value="${aeropuerto.latitud}" required placeholder="40.472103">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="longitud" class="form-label">Longitud</label>
+                                        <input type="number" step="0.000001" class="form-control" id="longitud" name="longitud"
+                                               th:value="${aeropuerto.longitud}" required placeholder="-3.560801">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="zonaHoraria" class="form-label">Zona horaria</label>
+                                        <input type="text" class="form-control" id="zonaHoraria" name="zonaHoraria"
+                                               th:value="${aeropuerto.zonaHoraria}" required placeholder="Europe/Madrid">
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a th:href="@{/admin/aeropuertos}" class="btn btn-outline-secondary">Cancelar</a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-check"></i>
+                                        <span th:text="${modoEdicion ? 'Guardar cambios' : 'Crear aeropuerto'}">Guardar</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

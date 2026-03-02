@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Panel de Administración - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-4">
+            <h2 class="mb-4">
+                <i class="bi bi-gear"></i> Panel de Administración
+            </h2>
+
+            <!-- Estadísticas -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="card admin-stat-card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-airplane fs-1 text-primary"></i>
+                            <h2 class="mt-2" th:text="${totalVuelos}">0</h2>
+                            <p class="text-muted mb-0">Vuelos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card admin-stat-card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-geo-alt fs-1 text-success"></i>
+                            <h2 class="mt-2" th:text="${totalAeropuertos}">0</h2>
+                            <p class="text-muted mb-0">Aeropuertos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card admin-stat-card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-ticket fs-1 text-warning"></i>
+                            <h2 class="mt-2" th:text="${totalReservas}">0</h2>
+                            <p class="text-muted mb-0">Reservas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card admin-stat-card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-people fs-1 text-info"></i>
+                            <h2 class="mt-2" th:text="${totalUsuarios}">0</h2>
+                            <p class="text-muted mb-0">Usuarios</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ingresos Totales -->
+            <div class="row mb-4" th:if="${stats != null}">
+                <div class="col-12">
+                    <div class="card bg-success text-white shadow-sm">
+                        <div class="card-body text-center py-3">
+                            <h5 class="mb-1">Ingresos Totales</h5>
+                            <h2 class="mb-0" th:text="${#numbers.formatDecimal(stats.ingresosTotales, 0, 'COMMA', 2, 'POINT')} + ' €'">0 €</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficas -->
+            <div class="row g-4 mb-5" th:if="${stats != null}">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Reservas por Mes</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartReservas"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-graph-up"></i> Ingresos por Mes</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartIngresos"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-trophy"></i> Vuelos Más Populares</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartPopulares"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accesos rápidos -->
+            <h4 class="mb-3">Gestión de datos</h4>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-airplane text-primary"></i> Vuelos
+                            </h5>
+                            <p class="card-text text-muted">
+                                Gestiona los vuelos disponibles en el sistema.
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/admin/vuelos}" class="btn btn-primary">
+                                    <i class="bi bi-list"></i> Ver todos
+                                </a>
+                                <a th:href="@{/admin/vuelos/nuevo}" class="btn btn-outline-primary">
+                                    <i class="bi bi-plus"></i> Nuevo vuelo
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-geo-alt text-success"></i> Aeropuertos
+                            </h5>
+                            <p class="card-text text-muted">
+                                Gestiona los aeropuertos del sistema.
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/admin/aeropuertos}" class="btn btn-success">
+                                    <i class="bi bi-list"></i> Ver todos
+                                </a>
+                                <a th:href="@{/admin/aeropuertos/nuevo}" class="btn btn-outline-success">
+                                    <i class="bi bi-plus"></i> Nuevo aeropuerto
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart.js CDN -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var stats = /*[[${stats}]]*/ null;
+                if (!stats) return;
+
+                // Gráfica de Reservas por Mes
+                if (stats.meses && stats.reservasPorMes) {
+                    new Chart(document.getElementById('chartReservas'), {
+                        type: 'bar',
+                        data: {
+                            labels: stats.meses,
+                            datasets: [{
+                                label: 'Reservas',
+                                data: stats.reservasPorMes,
+                                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                                borderColor: 'rgba(13, 110, 253, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfica de Ingresos por Mes
+                if (stats.meses && stats.ingresosPorMes) {
+                    new Chart(document.getElementById('chartIngresos'), {
+                        type: 'line',
+                        data: {
+                            labels: stats.meses,
+                            datasets: [{
+                                label: 'Ingresos (€)',
+                                data: stats.ingresosPorMes,
+                                fill: true,
+                                backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                                borderColor: 'rgba(25, 135, 84, 1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfica de Vuelos Populares
+                if (stats.vuelosPopulares && stats.reservasPorVuelo) {
+                    new Chart(document.getElementById('chartPopulares'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: stats.vuelosPopulares,
+                            datasets: [{
+                                data: stats.reservasPorVuelo,
+                                backgroundColor: [
+                                    'rgba(13, 110, 253, 0.8)',
+                                    'rgba(25, 135, 84, 0.8)',
+                                    'rgba(255, 193, 7, 0.8)',
+                                    'rgba(220, 53, 69, 0.8)',
+                                    'rgba(13, 202, 240, 0.8)'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        </script>
+
+    </div>
+</div>
+</body>
+</html>

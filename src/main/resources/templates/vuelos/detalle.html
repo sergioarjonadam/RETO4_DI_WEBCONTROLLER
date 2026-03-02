@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title th:text="'Vuelo ' + ${vuelo.codigoVuelo} + ' - SkyVuelos'">Detalle Vuelo - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-4">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/vuelos}">Vuelos</a></li>
+                    <li class="breadcrumb-item active" th:text="${vuelo.codigoVuelo}">IB1234</li>
+                </ol>
+            </nav>
+
+            <div class="row">
+                <!-- Información del vuelo -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-airplane"></i>
+                                    Vuelo <span th:text="${vuelo.codigoVuelo}">IB1234</span>
+                                </h5>
+                                <span class="badge bg-light text-dark" th:text="${vuelo.aerolinea}">Iberia</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Ruta -->
+                            <div class="row text-center mb-4">
+                                <div class="col-5">
+                                    <h3 class="mb-0" th:text="${origen?.ciudad ?: vuelo.origenId}">Madrid</h3>
+                                    <span class="badge bg-secondary" th:text="${origen?.id ?: vuelo.origenId}">MAD</span>
+                                    <p class="text-muted small mb-0" th:if="${origen}" th:text="${origen.pais}">España</p>
+                                </div>
+                                <div class="col-2 d-flex align-items-center justify-content-center">
+                                    <div class="text-primary">
+                                        <i class="bi bi-arrow-right fs-2"></i>
+                                    </div>
+                                </div>
+                                <div class="col-5">
+                                    <h3 class="mb-0" th:text="${destino?.ciudad ?: vuelo.destinoId}">Barcelona</h3>
+                                    <span class="badge bg-secondary" th:text="${destino?.id ?: vuelo.destinoId}">BCN</span>
+                                    <p class="text-muted small mb-0" th:if="${destino}" th:text="${destino.pais}">España</p>
+                                </div>
+                            </div>
+
+                            <!-- Distancia y Duración -->
+                            <div class="row text-center mb-3" th:if="${distanciaKm != null}">
+                                <div class="col-6">
+                                    <span class="badge bg-info fs-6">
+                                        <i class="bi bi-rulers"></i>
+                                        <span th:text="${distanciaKm}">1,234 km</span>
+                                    </span>
+                                </div>
+                                <div class="col-6">
+                                    <span class="badge bg-info fs-6">
+                                        <i class="bi bi-clock"></i>
+                                        <span th:text="${duracion}">1h 30min</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <!-- Detalles -->
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="p-3 bg-light rounded">
+                                        <small class="text-muted d-block">Salida</small>
+                                        <strong th:text="${#temporals.format(vuelo.fechaSalida, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</strong>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 bg-light rounded">
+                                        <small class="text-muted d-block">Llegada</small>
+                                        <strong th:text="${#temporals.format(vuelo.fechaLlegada, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</strong>
+                                        <div th:if="${llegadaHoraLocalDestino != null}" class="mt-1">
+                                            <small class="text-success d-block">
+                                                <i class="bi bi-geo-alt"></i> Hora local de <span th:text="${destino?.ciudad ?: 'destino'}">destino</span>:
+                                                <strong th:text="${#temporals.format(llegadaHoraLocalDestino, 'dd/MM/yyyy HH:mm')}">14:30</strong>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 bg-light rounded">
+                                        <small class="text-muted d-block">Estado</small>
+                                        <span class="badge"
+                                              th:classappend="${vuelo.estadoEfectivo?.toLowerCase() == 'activo' ? 'bg-success' : (vuelo.estadoEfectivo?.toLowerCase() == 'cancelado' ? 'bg-danger' : (vuelo.estadoEfectivo?.toLowerCase() == 'finalizado' ? 'bg-secondary' : 'bg-warning'))}"
+                                              th:text="${vuelo.estadoEfectivo}">Activo</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 bg-light rounded">
+                                        <small class="text-muted d-block">Plazas disponibles</small>
+                                        <strong>
+                                            <i class="bi bi-person"></i>
+                                            <span th:text="${vuelo.asientosDisponibles}">50</span>
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <!-- Precio y reserva -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">Precio por persona</small>
+                                    <h2 class="text-primary mb-0">
+                                        <span th:text="${#numbers.formatDecimal(vuelo.precio, 0, 'COMMA', 2, 'POINT')}">99.99</span> €
+                                    </h2>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <!-- Botón favoritos (solo usuarios autenticados) -->
+                                    <div sec:authorize="isAuthenticated()">
+                                        <form th:if="${esFavorito}" th:action="@{/favoritos/remove}" method="post" class="d-inline">
+                                            <input type="hidden" name="vueloId" th:value="${vuelo.id}">
+                                            <button type="submit" class="btn btn-danger btn-lg" title="Quitar de favoritos">
+                                                <i class="bi bi-heart-fill"></i>
+                                            </button>
+                                        </form>
+                                        <form th:unless="${esFavorito}" th:action="@{/favoritos/add}" method="post" class="d-inline">
+                                            <input type="hidden" name="vueloId" th:value="${vuelo.id}">
+                                            <button type="submit" class="btn btn-outline-danger btn-lg" title="Añadir a favoritos">
+                                                <i class="bi bi-heart"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <!-- Botón reservar (solo usuarios autenticados y vuelos reservables) -->
+                                    <div sec:authorize="isAuthenticated()">
+                                        <a th:if="${vuelo.reservable}"
+                                           th:href="@{/reservas/crear(vueloId=${vuelo.id})}"
+                                           class="btn btn-success btn-lg">
+                                            <i class="bi bi-ticket"></i> Reservar
+                                        </a>
+                                        <button th:unless="${vuelo.reservable}"
+                                                class="btn btn-secondary btn-lg" disabled>
+                                            <i class="bi bi-x-circle"></i> No disponible
+                                        </button>
+                                    </div>
+                                    <div sec:authorize="!isAuthenticated()">
+                                        <a th:href="@{/login}" class="btn btn-outline-primary btn-lg">
+                                            <i class="bi bi-box-arrow-in-right"></i> Inicia sesión para reservar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mapa -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-geo-alt"></i> Ruta del vuelo
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="mapa-vuelo"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón volver -->
+            <div class="text-center mt-4">
+                <a th:href="@{/vuelos}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver a la lista
+                </a>
+            </div>
+        </div>
+
+        <!-- Script para el mapa -->
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var origen = /*[[${origen}]]*/ null;
+                var destino = /*[[${destino}]]*/ null;
+
+                if (origen && destino && origen.latitud && origen.longitud && destino.latitud && destino.longitud) {
+                    initMapaVuelo(
+                        origen.latitud, origen.longitud, origen.ciudad, origen.id,
+                        destino.latitud, destino.longitud, destino.ciudad, destino.id
+                    );
+                } else {
+                    document.getElementById('mapa-vuelo').innerHTML =
+                        '<div class="alert alert-warning m-3">No hay coordenadas disponibles para mostrar el mapa.</div>';
+                }
+            });
+        </script>
+
+    </div>
+</div>
+</body>
+</html>

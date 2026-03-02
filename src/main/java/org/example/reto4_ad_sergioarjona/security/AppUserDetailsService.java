@@ -8,8 +8,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 /**
  * Servicio de carga de usuarios para Spring Security.
  */
@@ -30,15 +28,14 @@ public class AppUserDetailsService implements UserDetailsService {
      */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Optional<UserDB> currentUser = userRepository.findUserDBByEmail(username);
+        UserDB currentUser = userRepository.findUserDBByEmail(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
 
-        if (currentUser.isEmpty()) {
-            throw new UsernameNotFoundException("Username not found: " + username);
-        }
+        String role = currentUser.getRole() != null ? currentUser.getRole() : UserDB.ROLE_USER;
 
-        return User.withUsername(username)
-                .password("{noop}" + currentUser.get().getPassword())
-                .roles("ADMIN")
+        return User.withUsername(currentUser.getEmail())
+                .password(currentUser.getPassword())
+                .roles(role)
                 .build();
     }
 }

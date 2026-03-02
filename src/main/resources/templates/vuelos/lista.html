@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Buscar Vuelos - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-4">
+            <!-- Filtros -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-funnel"></i> Filtrar vuelos
+                    </h5>
+                    <form th:action="@{/vuelos}" method="get">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="origen" class="form-label">Origen</label>
+                                <select class="form-select" id="origen" name="origen">
+                                    <option value="">Cualquier origen</option>
+                                    <option th:each="aeropuerto : ${aeropuertos}"
+                                            th:value="${aeropuerto.id}"
+                                            th:selected="${aeropuerto.id == filtroOrigen}"
+                                            th:text="${aeropuerto.ciudad + ' (' + aeropuerto.id + ')'}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="destino" class="form-label">Destino</label>
+                                <select class="form-select" id="destino" name="destino">
+                                    <option value="">Cualquier destino</option>
+                                    <option th:each="aeropuerto : ${aeropuertos}"
+                                            th:value="${aeropuerto.id}"
+                                            th:selected="${aeropuerto.id == filtroDestino}"
+                                            th:text="${aeropuerto.ciudad + ' (' + aeropuerto.id + ')'}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="fecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="fecha" name="fecha"
+                                       th:value="${filtroFecha}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="aerolinea" class="form-label">Aerolínea</label>
+                                <select class="form-select" id="aerolinea" name="aerolinea">
+                                    <option value="">Todas</option>
+                                    <option th:each="aero : ${aerolineas}"
+                                            th:value="${aero}"
+                                            th:selected="${aero == filtroAerolinea}"
+                                            th:text="${aero}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-2">
+                                <label for="precioMin" class="form-label">Precio mín.</label>
+                                <input type="number" class="form-control" id="precioMin" name="precioMin"
+                                       placeholder="0" min="0" step="1"
+                                       th:value="${filtroPrecioMin}">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="precioMax" class="form-label">Precio máx.</label>
+                                <input type="number" class="form-control" id="precioMax" name="precioMax"
+                                       placeholder="∞" min="0" step="1"
+                                       th:value="${filtroPrecioMax}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="ordenarPor" class="form-label">Ordenar por</label>
+                                <select class="form-select" id="ordenarPor" name="ordenarPor">
+                                    <option value="">Sin ordenar</option>
+                                    <option value="precio" th:selected="${ordenarPor == 'precio'}">Precio</option>
+                                    <option value="fecha" th:selected="${ordenarPor == 'fecha'}">Fecha</option>
+                                    <option value="aerolinea" th:selected="${ordenarPor == 'aerolinea'}">Aerolínea</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="direccion" class="form-label">Dirección</label>
+                                <select class="form-select" id="direccion" name="direccion">
+                                    <option value="asc" th:selected="${direccion == 'asc' or direccion == null}">Ascendente</option>
+                                    <option value="desc" th:selected="${direccion == 'desc'}">Descendente</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end gap-2">
+                                <button type="submit" class="btn btn-primary flex-grow-1">
+                                    <i class="bi bi-search"></i> Buscar
+                                </button>
+                                <a th:href="@{/vuelos}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">
+                    <i class="bi bi-airplane"></i> Vuelos disponibles
+                </h4>
+                <span class="badge bg-primary fs-6" th:text="${#lists.size(vuelos)} + ' vuelos encontrados'">
+                    0 vuelos encontrados
+                </span>
+            </div>
+
+            <!-- Sin resultados -->
+            <div th:if="${#lists.isEmpty(vuelos)}" class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                No se encontraron vuelos con los criterios seleccionados.
+            </div>
+
+            <!-- Grid de vuelos -->
+            <div class="row g-4" th:unless="${#lists.isEmpty(vuelos)}">
+                <div class="col-md-6 col-lg-4" th:each="vuelo : ${vuelos}">
+                    <div th:replace="~{fragments/vuelo-card :: vueloCard(${vuelo}, ${aeropuertosMap.get(vuelo.origenId)}, ${aeropuertosMap.get(vuelo.destinoId)})}"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

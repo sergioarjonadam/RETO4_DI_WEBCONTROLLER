@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Crear cuenta - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-5">
+            <div class="auth-container">
+                <div class="card auth-card">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-person-plus fs-1 text-primary"></i>
+                            <h2 class="mt-2">Crear cuenta</h2>
+                            <p class="text-muted">Regístrate en SkyVuelos</p>
+                        </div>
+
+                        <!-- Mensajes -->
+                        <div th:if="${errorMessage}" class="alert alert-danger alert-custom">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:text="${errorMessage}">Error</span>
+                        </div>
+
+                        <!-- Formulario -->
+                        <form th:action="@{/registro}" method="post">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="nombre" name="nombre"
+                                       th:value="${nombre}" placeholder="Tu nombre" required>
+                                <label for="nombre">Nombre completo</label>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <input type="email" class="form-control" id="email" name="email"
+                                       th:value="${email}" placeholder="tu@email.com" required>
+                                <label for="email">Email</label>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <input type="password" class="form-control" id="password" name="password"
+                                       placeholder="Contraseña" minlength="6" required>
+                                <label for="password">Contraseña (mín. 6 caracteres)</label>
+                            </div>
+                            <div class="form-floating mb-4">
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                       placeholder="Confirmar contraseña" required>
+                                <label for="confirmPassword">Confirmar contraseña</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">
+                                <i class="bi bi-person-plus"></i> Crear cuenta
+                            </button>
+                        </form>
+
+                        <hr>
+
+                        <div class="text-center">
+                            <p class="mb-0">¿Ya tienes cuenta?</p>
+                            <a th:href="@{/login}" class="btn btn-outline-primary mt-2">
+                                <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

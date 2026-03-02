@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Crear Reserva - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-4">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/vuelos}">Vuelos</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/vuelos/{id}(id=${vuelo.id})}" th:text="${vuelo.codigoVuelo}">IB1234</a></li>
+                    <li class="breadcrumb-item active">Reservar</li>
+                </ol>
+            </nav>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-ticket"></i> Crear Reserva
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Mensaje de error -->
+                            <div th:if="${errorMessage}" class="alert alert-danger alert-custom">
+                                <i class="bi bi-exclamation-circle"></i>
+                                <span th:text="${errorMessage}">Error</span>
+                            </div>
+
+                            <!-- Información del vuelo -->
+                            <div class="bg-light rounded p-3 mb-4">
+                                <div class="row text-center">
+                                    <div class="col-5">
+                                        <h5 class="mb-0" th:text="${origen?.ciudad ?: vuelo.origenId}">Madrid</h5>
+                                        <small class="text-muted" th:text="${origen?.id}">MAD</small>
+                                    </div>
+                                    <div class="col-2 d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-arrow-right fs-4 text-primary"></i>
+                                    </div>
+                                    <div class="col-5">
+                                        <h5 class="mb-0" th:text="${destino?.ciudad ?: vuelo.destinoId}">Barcelona</h5>
+                                        <small class="text-muted" th:text="${destino?.id}">BCN</small>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row text-center small">
+                                    <div class="col-4">
+                                        <i class="bi bi-airplane"></i>
+                                        <span th:text="${vuelo.codigoVuelo}">IB1234</span>
+                                    </div>
+                                    <div class="col-4">
+                                        <i class="bi bi-calendar"></i>
+                                        <span th:text="${#temporals.format(vuelo.fechaSalida, 'dd/MM/yyyy')}">01/01/2026</span>
+                                    </div>
+                                    <div class="col-4">
+                                        <i class="bi bi-clock"></i>
+                                        <span th:text="${#temporals.format(vuelo.fechaSalida, 'HH:mm')}">10:00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Formulario -->
+                            <form th:action="@{/reservas/crear}" method="post">
+                                <input type="hidden" name="vueloId" th:value="${vuelo.id}">
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="nombrePasajero" class="form-label">Nombre del pasajero</label>
+                                        <input type="text" class="form-control" id="nombrePasajero" name="nombrePasajero"
+                                               th:value="${userName}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email" name="email"
+                                               th:value="${userEmail}" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="asientos" class="form-label">Número de asientos</label>
+                                        <select class="form-select" id="asientos" name="asientos" required>
+                                            <option th:each="i : ${#numbers.sequence(1, T(java.lang.Math).min(vuelo.asientosDisponibles, 10))}"
+                                                    th:value="${i}" th:text="${i}">1</option>
+                                        </select>
+                                        <small class="text-muted">
+                                            Disponibles: <span th:text="${vuelo.asientosDisponibles}">50</span> plazas
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Precio por asiento</label>
+                                        <div class="form-control-plaintext">
+                                            <h4 class="text-primary mb-0">
+                                                <span th:text="${#numbers.formatDecimal(vuelo.precio, 0, 'COMMA', 2, 'POINT')}">99.99</span> €
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a th:href="@{/vuelos/{id}(id=${vuelo.id})}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-left"></i> Volver
+                                    </a>
+                                    <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                        <i class="bi bi-check-circle"></i> Confirmar Reserva
+                                    </button>
+                                </div>
+
+                                <!-- Modal de Confirmación -->
+                                <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-success text-white">
+                                                <h5 class="modal-title" id="confirmModalLabel">
+                                                    <i class="bi bi-check-circle"></i> Confirmar Reserva
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="mb-3">¿Estás seguro de que deseas confirmar esta reserva?</p>
+                                                
+                                                <div class="bg-light p-3 rounded">
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <small class="text-muted">Vuelo:</small>
+                                                            <strong class="d-block" th:text="${vuelo.codigoVuelo}">IB1234</strong>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <small class="text-muted">Ruta:</small>
+                                                            <strong class="d-block">
+                                                                <span th:text="${origen?.id ?: vuelo.origenId}">MAD</span>
+                                                                <i class="bi bi-arrow-right"></i>
+                                                                <span th:text="${destino?.id ?: vuelo.destinoId}">BCN</span>
+                                                            </strong>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <small class="text-muted">Fecha:</small>
+                                                            <strong class="d-block" th:text="${#temporals.format(vuelo.fechaSalida, 'dd/MM/yyyy HH:mm')}">01/01/2026</strong>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <small class="text-muted">Asientos:</small>
+                                                            <strong class="d-block" id="modalAsientos">1</strong>
+                                                        </div>
+                                                    </div>
+                                                    <hr>
+                                                    <div class="text-center">
+                                                        <small class="text-muted">Precio Total:</small>
+                                                        <h4 class="text-success mb-0" id="modalPrecioTotal">
+                                                            <span th:text="${#numbers.formatDecimal(vuelo.precio, 0, 'COMMA', 2, 'POINT')}">99.99</span> €
+                                                        </h4>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                    <i class="bi bi-x"></i> Cancelar
+                                                </button>
+                                                <button type="submit" class="btn btn-success">
+                                                    <i class="bi bi-check-circle"></i> Confirmar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var precioUnitario = /*[[${vuelo.precio}]]*/ 0;
+                var selectAsientos = document.getElementById('asientos');
+                var modalAsientos = document.getElementById('modalAsientos');
+                var modalPrecioTotal = document.getElementById('modalPrecioTotal');
+
+                function actualizarModal() {
+                    var asientos = parseInt(selectAsientos.value);
+                    var total = precioUnitario * asientos;
+                    modalAsientos.textContent = asientos;
+                    modalPrecioTotal.textContent = total.toFixed(2).replace('.', ',') + ' €';
+                }
+
+                selectAsientos.addEventListener('change', actualizarModal);
+                actualizarModal();
+            });
+        </script>
+
+    </div>
+</div>
+</body>
+</html>

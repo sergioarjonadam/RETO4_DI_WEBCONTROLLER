@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+            margin: 40px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #0d6efd;
+            margin: 0;
+        }
+        .header p {
+            color: #666;
+            margin: 5px 0 0 0;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        .section-title {
+            background-color: #0d6efd;
+            color: white;
+            padding: 8px 15px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .info-row {
+            display: table;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .info-label {
+            display: table-cell;
+            width: 40%;
+            color: #666;
+            padding: 5px 0;
+        }
+        .info-value {
+            display: table-cell;
+            width: 60%;
+            font-weight: bold;
+            padding: 5px 0;
+        }
+        .route {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            margin-bottom: 20px;
+        }
+        .route .city {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .route .code {
+            font-size: 14pt;
+            color: #666;
+        }
+        .route .arrow {
+            font-size: 24pt;
+            color: #0d6efd;
+            margin: 0 30px;
+        }
+        .price-box {
+            text-align: center;
+            padding: 20px;
+            background-color: #198754;
+            color: white;
+            margin-top: 20px;
+        }
+        .price-box .label {
+            font-size: 10pt;
+        }
+        .price-box .amount {
+            font-size: 24pt;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 10pt;
+        }
+        .confirmation-code {
+            text-align: center;
+            font-size: 14pt;
+            font-weight: bold;
+            color: #0d6efd;
+            margin: 20px 0;
+            padding: 10px;
+            border: 2px dashed #0d6efd;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SkyVuelos</h1>
+        <p>Confirmación de Reserva</p>
+    </div>
+
+    <div class="confirmation-code">
+        Código de Reserva: <span th:text="${reserva.id}">ABC123</span>
+    </div>
+
+    <div class="route">
+        <span class="city" th:text="${origen != null ? origen.ciudad : (reserva.origenId != null ? reserva.origenId : 'N/A')}">Madrid</span>
+        <span class="code" th:text="${'(' + (origen != null ? origen.id : (reserva.origenId != null ? reserva.origenId : 'N/A')) + ')'}"> (MAD)</span>
+        <span class="arrow">&#8594;</span>
+        <span class="city" th:text="${destino != null ? destino.ciudad : (reserva.destinoId != null ? reserva.destinoId : 'N/A')}">Barcelona</span>
+        <span class="code" th:text="${'(' + (destino != null ? destino.id : (reserva.destinoId != null ? reserva.destinoId : 'N/A')) + ')'}"> (BCN)</span>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Datos del Vuelo</div>
+        <div class="info-row">
+            <span class="info-label">Código de Vuelo:</span>
+            <span class="info-value" th:text="${reserva.vueloCodigo}">IB1234</span>
+        </div>
+        <div class="info-row" th:if="${fechaVueloFormateada}">
+            <span class="info-label">Fecha y Hora:</span>
+            <span class="info-value" th:text="${fechaVueloFormateada}">01/01/2026 10:00</span>
+        </div>
+        <div class="info-row" th:if="${reserva.distanciaKm != null}">
+            <span class="info-label">Distancia:</span>
+            <span class="info-value" th:text="${#numbers.formatDecimal(reserva.distanciaKm, 0, 'COMMA', 0, 'POINT') + ' km'}">500 km</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Datos del Pasajero</div>
+        <div class="info-row">
+            <span class="info-label">Nombre:</span>
+            <span class="info-value" th:text="${reserva.nombrePasajero}">Juan Pérez</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email:</span>
+            <span class="info-value" th:text="${reserva.email}">email@example.com</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Asientos Reservados:</span>
+            <span class="info-value" th:text="${reserva.asientosReservados}">1</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Datos de la Reserva</div>
+        <div class="info-row">
+            <span class="info-label">Fecha de Reserva:</span>
+            <span class="info-value" th:text="${fechaReservaFormateada}">01/01/2026</span>
+        </div>
+    </div>
+
+    <div class="price-box">
+        <div class="label">Precio Total</div>
+        <div class="amount" th:text="${#numbers.formatDecimal(reserva.precioTotal, 0, 'COMMA', 2, 'POINT') + ' €'}">99.99 €</div>
+    </div>
+
+    <div class="footer">
+        <p>Gracias por confiar en SkyVuelos</p>
+        <p>Este documento es una confirmación de su reserva. Preséntelo en el aeropuerto.</p>
+    </div>
+</body>
+</html>

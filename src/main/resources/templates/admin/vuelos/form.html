@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${modoEdicion ? 'Editar Vuelo' : 'Nuevo Vuelo'} + ' - SkyVuelos'">Vuelo - SkyVuelos</title>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::content})}">
+    <div th:fragment="content">
+
+        <div class="container py-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-airplane"></i>
+                    <span th:text="${modoEdicion ? 'Editar Vuelo' : 'Nuevo Vuelo'}">Vuelo</span>
+                </h2>
+                <a th:href="@{/admin/vuelos}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <form th:action="@{/admin/vuelos/guardar}" method="post">
+                                <input type="hidden" name="id" th:value="${vuelo.id}">
+
+                                <div class="row g-3">
+                                    <div class="col-md-6" th:if="${modoEdicion}">
+                                        <label for="codigoVuelo" class="form-label">Código de vuelo</label>
+                                        <input type="text" class="form-control" id="codigoVuelo" name="codigoVuelo"
+                                               th:value="${vuelo.codigoVuelo}" required readonly placeholder="IB1234">
+                                    </div>
+                                    <div class="col-md-6" th:if="${!modoEdicion}">
+                                        <label class="form-label">Código de vuelo</label>
+                                        <input type="text" class="form-control bg-secondary" disabled
+                                               placeholder="Se generará automáticamente al guardar">
+                                        <small class="text-muted">Se creará con el código de la aerolínea + 4 dígitos</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="aerolinea" class="form-label">Aerolínea</label>
+                                        <select class="form-select" id="aerolinea" name="aerolinea" required>
+                                            <option value="">Seleccionar aerolínea</option>
+                                            <option th:each="aero : ${aerolineas}"
+                                                    th:value="${aero}"
+                                                    th:selected="${vuelo != null and vuelo.aerolinea != null and vuelo.aerolinea.equalsIgnoreCase(aero)}"
+                                                    th:text="${aero}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="origenId" class="form-label">Origen</label>
+                                        <select class="form-select" id="origenId" name="origenId" required>
+                                            <option value="">Seleccionar origen</option>
+                                            <option th:each="aeropuerto : ${aeropuertos}"
+                                                    th:value="${aeropuerto.id}"
+                                                    th:selected="${aeropuerto.id == vuelo.origenId}"
+                                                    th:text="${aeropuerto.ciudad + ' (' + aeropuerto.id + ')'}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="destinoId" class="form-label">Destino</label>
+                                        <select class="form-select" id="destinoId" name="destinoId" required>
+                                            <option value="">Seleccionar destino</option>
+                                            <option th:each="aeropuerto : ${aeropuertos}"
+                                                    th:value="${aeropuerto.id}"
+                                                    th:selected="${aeropuerto.id == vuelo.destinoId}"
+                                                    th:text="${aeropuerto.ciudad + ' (' + aeropuerto.id + ')'}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="fechaSalida" class="form-label">Fecha y hora de salida</label>
+                                        <input type="datetime-local" class="form-control" id="fechaSalida" name="fechaSalida"
+                                               th:value="${vuelo.fechaSalida}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="fechaLlegada" class="form-label">Fecha y hora de llegada</label>
+                                        <input type="datetime-local" class="form-control" id="fechaLlegada" name="fechaLlegada"
+                                               th:value="${vuelo.fechaLlegada}" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="precio" class="form-label">Precio (€)</label>
+                                        <input type="number" step="0.01" min="0" class="form-control" id="precio" name="precio"
+                                               th:value="${vuelo.precio}" required placeholder="99.99">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="asientosDisponibles" class="form-label">Asientos disponibles</label>
+                                        <input type="number" min="0" class="form-control" id="asientosDisponibles" name="asientosDisponibles"
+                                               th:value="${vuelo.asientosDisponibles}" required placeholder="150">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="estado" class="form-label">Estado</label>
+                                        <select class="form-select" id="estado" name="estado" required>
+                                            <option value="PROGRAMADO" th:selected="${vuelo == null or vuelo.estado == null or vuelo.estado.equalsIgnoreCase('programado') or vuelo.estado.equalsIgnoreCase('activo')}">Programado</option>
+                                            <option value="CANCELADO" th:selected="${vuelo != null and vuelo.estado != null and vuelo.estado.equalsIgnoreCase('cancelado')}">Cancelado</option>
+                                            <option value="RETRASADO" th:selected="${vuelo != null and vuelo.estado != null and vuelo.estado.equalsIgnoreCase('retrasado')}">Retrasado</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a th:href="@{/admin/vuelos}" class="btn btn-outline-secondary">Cancelar</a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check"></i>
+                                        <span th:text="${modoEdicion ? 'Guardar cambios' : 'Crear vuelo'}">Guardar</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

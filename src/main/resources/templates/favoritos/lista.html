@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Favoritos - SkyVuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container py-4">
+        <h1 class="mb-4">
+            <i class="bi bi-heart-fill text-danger"></i> Mis Vuelos Favoritos
+        </h1>
+
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4" th:if="${vuelos != null and !vuelos.isEmpty()}">
+            <div class="col-md-6 col-lg-4" th:each="vuelo : ${vuelos}">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary" th:text="${vuelo.aerolinea}">Aerolínea</span>
+                            <span class="badge" 
+                                  th:classappend="${vuelo.estadoEfectivo?.toLowerCase() == 'activo' ? 'bg-success' : (vuelo.estadoEfectivo?.toLowerCase() == 'cancelado' ? 'bg-danger' : (vuelo.estadoEfectivo?.toLowerCase() == 'finalizado' ? 'bg-secondary' : 'bg-warning'))}"
+                                  th:text="${vuelo.estadoEfectivo}">Estado</span>
+                        </div>
+                        
+                        <h5 class="card-title" th:text="${vuelo.codigoVuelo}">IB001</h5>
+                        
+                        <div class="d-flex align-items-center justify-content-between my-3">
+                            <div class="text-center">
+                                <h6 th:text="${vuelo.origenId}" class="mb-0">MAD</h6>
+                                <small th:text="${aeropuertosMap.get(vuelo.origenId)?.ciudad}" class="text-muted">Madrid</small>
+                            </div>
+                            <div class="text-center">
+                                <i class="bi bi-airplane fs-4 text-primary"></i>
+                            </div>
+                            <div class="text-center">
+                                <h6 th:text="${vuelo.destinoId}" class="mb-0">BCN</h6>
+                                <small th:text="${aeropuertosMap.get(vuelo.destinoId)?.ciudad}" class="text-muted">Barcelona</small>
+                            </div>
+                        </div>
+
+                        <p class="mb-1">
+                            <i class="bi bi-calendar"></i>
+                            <span th:text="${#temporals.format(vuelo.fechaSalida, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                        </p>
+                        <p class="mb-2 fs-5 fw-bold text-success">
+                            <span th:text="${#numbers.formatDecimal(vuelo.precio, 1, 2)} + ' €'">99.99 €</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/vuelos/{id}(id=${vuelo.id})}" class="btn btn-outline-primary flex-grow-1">
+                                <i class="bi bi-eye"></i> Ver
+                            </a>
+                            <form th:action="@{/favoritos/remove}" method="post" class="d-inline">
+                                <input type="hidden" name="vueloId" th:value="${vuelo.id}">
+                                <input type="hidden" name="redirect" value="lista">
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="bi bi-heart-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center py-5" th:if="${vuelos == null or vuelos.isEmpty()}">
+            <i class="bi bi-heart display-1 text-muted"></i>
+            <h4 class="mt-3">No tienes vuelos favoritos</h4>
+            <p class="text-muted">Explora vuelos y añádelos a favoritos pulsando el corazón</p>
+            <a th:href="@{/vuelos}" class="btn btn-primary">Explorar Vuelos</a>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Dark Mode Script -->
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            var isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+            updateDarkModeIcon();
+        }
+
+        function updateDarkModeIcon() {
+            var icon = document.getElementById('darkModeIcon');
+            if (icon) {
+                var isDark = document.body.classList.contains('dark-mode');
+                icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var darkMode = localStorage.getItem('darkMode');
+            if (darkMode === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+            updateDarkModeIcon();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+/* SkyVuelos - Estilos personalizados */
+
+:root {
+    --sky-primary: #0d6efd;
+    --sky-secondary: #6c757d;
+    --sky-dark: #212529;
+    
+    /* Variables para modo claro */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-card: #ffffff;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --border-color: #dee2e6;
+    --input-bg: #ffffff;
+    --navbar-bg: #0d6efd;
+}
+
+/* Modo Oscuro */
+body.dark-mode {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #1f3460;
+    --text-primary: #e4e6eb;
+    --text-secondary: #b0b3b8;
+    --border-color: #3a3b3c;
+    --input-bg: #242526;
+    --navbar-bg: #1f3460;
+}
+
+body.dark-mode {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+body.dark-mode .card {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode .card-header {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .bg-light {
+    background-color: var(--bg-secondary) !important;
+}
+
+body.dark-mode .text-muted {
+    color: var(--text-secondary) !important;
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background-color: var(--input-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode .form-control:focus,
+body.dark-mode .form-select:focus {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+}
+
+body.dark-mode .navbar {
+    background-color: var(--navbar-bg) !important;
+}
+
+body.dark-mode .table {
+    color: var(--text-primary);
+}
+
+body.dark-mode .table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .dropdown-menu {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .dropdown-item {
+    color: var(--text-primary);
+}
+
+body.dark-mode .dropdown-item:hover {
+    background-color: var(--bg-secondary);
+}
+
+body.dark-mode .modal-content {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+}
+
+body.dark-mode .breadcrumb {
+    background-color: var(--bg-secondary);
+}
+
+body.dark-mode .breadcrumb-item a {
+    color: var(--sky-primary);
+}
+
+body.dark-mode .list-group-item {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode footer {
+    background-color: #0d1117 !important;
+}
+
+body.dark-mode footer h5,
+body.dark-mode footer h6 {
+    color: #e4e6eb;
+}
+
+body.dark-mode footer .text-white-50 {
+    color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Badges en modo oscuro */
+body.dark-mode .badge.bg-primary {
+    background-color: #4a90d9 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .badge.bg-success {
+    background-color: #2ea043 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .badge.bg-warning {
+    background-color: #d29922 !important;
+    color: #000000 !important;
+}
+
+body.dark-mode .badge.bg-danger {
+    background-color: #da3633 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .badge.bg-info {
+    background-color: #58a6ff !important;
+    color: #000000 !important;
+}
+
+body.dark-mode .badge.bg-secondary {
+    background-color: #6e7681 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .badge.bg-light {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+body.dark-mode .badge.bg-light.text-dark {
+    color: #000000 !important;
+}
+
+body.dark-mode .card-header .badge {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Cards en modo oscuro - texto visible */
+body.dark-mode .card .text-muted {
+    color: #8b949e !important;
+}
+
+body.dark-mode .card h5,
+body.dark-mode .card h6,
+body.dark-mode .card .card-title {
+    color: var(--text-primary);
+}
+
+/* Toggle de modo oscuro */
+.dark-mode-toggle {
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background-color 0.3s;
+}
+
+.dark-mode-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 50%, #0a58ca 100%);
+    min-height: 400px;
+}
+
+.hero-section h1 {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Cards de vuelos */
+.vuelo-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.vuelo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Mapa */
+#mapa-vuelo {
+    height: 400px;
+    width: 100%;
+    border-radius: 0.375rem;
+    z-index: 1;
+}
+
+/* Formularios */
+.form-floating > label {
+    color: var(--sky-secondary);
+}
+
+/* Tablas */
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Badges de estado */
+.badge-activo {
+    background-color: #198754;
+}
+
+.badge-cancelado {
+    background-color: #dc3545;
+}
+
+.badge-retrasado {
+    background-color: #ffc107;
+    color: #000;
+}
+
+/* Navbar personalizado */
+.navbar-brand {
+    font-weight: 600;
+    font-size: 1.4rem;
+}
+
+/* Footer */
+footer {
+    background-color: #212529 !important;
+}
+
+footer h5, footer h6 {
+    color: #ffffff;
+}
+
+footer .text-white-50 {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+footer a.footer-link {
+    transition: color 0.2s ease;
+}
+
+footer a.footer-link:hover {
+    color: #ffffff !important;
+}
+
+footer hr {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Animaciones */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Página de login/registro */
+.auth-container {
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+.auth-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+/* Panel Admin */
+.admin-sidebar {
+    min-height: calc(100vh - 56px);
+}
+
+.admin-stat-card {
+    border-left: 4px solid var(--sky-primary);
+}
+
+/* Buscador */
+.search-form {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+/* Responsive */
+
+/* Tablets (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .hero-section {
+        min-height: 350px;
+    }
+    
+    .search-form {
+        padding: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .hero-section {
+        min-height: 300px;
+    }
+    
+    #mapa-vuelo {
+        height: 300px;
+    }
+    
+    .hero-section h1 {
+        font-size: 1.75rem;
+    }
+    
+    .hero-section .lead {
+        font-size: 1rem;
+    }
+    
+    .search-form {
+        padding: 1rem;
+    }
+    
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+    
+    /* Ocultar iconos en mobile para ahorrar espacio */
+    .navbar-nav .nav-link i {
+        display: none;
+    }
+}
+
+/* Tablas responsivas */
+.table-responsive-custom {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 992px) {
+    .table-responsive-custom table {
+        min-width: 700px;
+    }
+    
+    /* Cards de vuelos: 2 columnas en tablet */
+    .vuelos-grid .col-lg-4 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (max-width: 576px) {
+    /* Cards de vuelos: 1 columna en móvil */
+    .vuelos-grid .col-md-6,
+    .vuelos-grid .col-lg-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    /* Ajustar tarjetas de reserva */
+    .row.g-4 .col-md-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    /* Formularios más compactos */
+    .form-label {
+        font-size: 0.875rem;
+    }
+    
+    .btn-lg {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+    
+    /* Estadísticas en móvil */
+    .row.g-4.mb-4 .col-md-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+/* Mejoras para impresión */
+@media print {
+    .navbar,
+    footer,
+    .btn,
+    .dark-mode-toggle {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #000 !important;
+    }
+}
+
+/* Detalle de vuelo */
+.flight-timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.flight-timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--sky-primary);
+}
+
+.flight-timeline .timeline-point {
+    position: absolute;
+    left: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sky-primary);
+    border: 2px solid #fff;
+}
+
+/* Alertas personalizadas */
+.alert-custom {
+    border-left: 4px solid;
+    border-radius: 0.375rem;
+}
+
+.alert-custom.alert-success {
+    border-left-color: #198754;
+}
+
+.alert-custom.alert-danger {
+    border-left-color: #dc3545;
+}
+
+.alert-custom.alert-warning {
+    border-left-color: #ffc107;
+}

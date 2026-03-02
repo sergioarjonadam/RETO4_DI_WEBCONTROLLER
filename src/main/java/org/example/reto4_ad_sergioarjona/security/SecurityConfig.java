@@ -1,26 +1,22 @@
 package org.example.reto4_ad_sergioarjona.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.http.HttpServletResponse;
-import org.example.reto4_ad_sergioarjona.dto.ErrorResponseDTO;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Configuracion de seguridad HTTP de la API.
+ * Configuracion de seguridad para aplicacion MVC con form login.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     /**
-     * Define la cadena de filtros de seguridad.
-     * GET queda publico y las operaciones de escritura requieren autenticacion basica.
+     * Define la cadena de filtros de seguridad con form login y sesiones.
      *
      * @param http configurador de seguridad.
      * @return filtro de seguridad final.
@@ -28,34 +24,41 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable())
+        http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/**").permitAll()
+                        .requestMatchers("/", "/vuelos", "/vuelos/**", "/aeropuertos").permitAll()
+                        .requestMatchers("/login", "/registro", "/error").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/reservas/**", "/mis-reservas").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/favoritos/**", "/estadisticas/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated()
                 )
-                .httpBasic(basic -> basic.authenticationEntryPoint(customAuthenticationEntryPoint()));
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?error=true")
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout=true")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                        .permitAll()
+                );
 
         return http.build();
     }
 
     /**
-     * Devuelve una respuesta JSON cuando no hay autenticacion valida.
+     * Encoder de passwords con BCrypt.
      *
-     * @return entry point personalizado para errores 401.
+     * @return encoder BCrypt.
      */
     @Bean
-    public AuthenticationEntryPoint customAuthenticationEntryPoint() {
-        return (request, response, e) -> {
-            response.setContentType("application/json");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-
-            ErrorResponseDTO error = new ErrorResponseDTO(
-                    "Usuario no autorizado",
-                    "El usuario y contrasena no coinciden",
-                    401
-            );
-            ObjectMapper mapper = new ObjectMapper();
-            response.getWriter().write(mapper.writeValueAsString(error));
-        };
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
